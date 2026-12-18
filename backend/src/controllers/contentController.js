@@ -1,0 +1,5 @@
+import SiteContent from '../models/SiteContent.js'
+import { databaseReady } from '../config/database.js'
+import { defaultContent } from '../utils/defaults.js'
+export async function getContent(_request, response) { if (!databaseReady()) return response.json(defaultContent); const saved = await SiteContent.findOne({ key: 'homepage' }).lean(); response.json(saved ? { ...defaultContent, ...saved } : defaultContent) }
+export async function updateContent(request, response) { if (!databaseReady()) return response.status(503).json({ message: 'Database is not connected yet. Add MONGODB_URI to .env.' }); const allowed = ['heroEyebrow', 'heroTitle', 'heroCopy', 'heroImage', 'aboutTitle', 'aboutCopy', 'contactEmail', 'process', 'services', 'projects']; const update = Object.fromEntries(Object.entries(request.body).filter(([key]) => allowed.includes(key))); const saved = await SiteContent.findOneAndUpdate({ key: 'homepage' }, { $set: update, $setOnInsert: { key: 'homepage' } }, { new: true, upsert: true, runValidators: true }).lean(); response.json({ ...defaultContent, ...saved }) }

@@ -2,7 +2,6 @@
   "name": "mi3-coder-platform",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
   "workspaces": ["frontend", "backend"],
   "scripts": {
     "dev": "npm --workspace frontend run dev",
